@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>scanjrs — Relevamiento de Campo</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="PWA de relevamiento de campo con OCR y geolocalización satelital para técnicos. Temática azul y oro.">
+  <meta name="theme-color" content="#0a0f1c">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- Fuentes de Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- FontAwesome (iconos) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Estilos de la Aplicacion -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="contenedor">
+
+  <!-- headerr -->
+  <header class="cabecera">
+    <div class="cabecera-izquierda">
+      <div class="marca">
+        <span class="app-nombre">scanjrs</span>
+      </div>
+    </div>
+
+    <div class="controles-cabecera">
+      <div id="indicador-red" class="indicador-red online">
+        <i class="fa-solid fa-circle"></i> <span>ONLINE</span>
+      </div>
+      <button id="btn-instalar" class="boton boton-instalacion">
+        <i class="fa-solid fa-download"></i> INSTALAR
+      </button>
+    </div>
+  </header>
+
+  <!-- body -->
+  <main class="cuerpo-principal">
+
+    <!-- COLUMNA IZQUIERDA — Geolocalizacion -->
+    <section class="panel panel-geolocalizacion">
+      <div class="panel-cabecera">
+        <h2>UBICACIÓN GPS</h2>
+        <span id="estado-geo" class="chapa-estado estado-inactivo">INACTIVO</span>
+      </div>
+
+      <button id="btn-obtener-gps" class="boton boton-primario">
+        <i class="fa-solid fa-location-crosshairs"></i> CAPTURAR POSICIÓN
+      </button>
+
+      <div class="cuadricula-coordenadas">
+        <div class="tarjeta-coordenada">
+          <span class="etiqueta">LATITUD</span>
+          <span id="geo-lat" class="valor-coordenada">--.------</span>
+        </div>
+        <div class="tarjeta-coordenada">
+          <span class="etiqueta">LONGITUD</span>
+          <span id="geo-lng" class="valor-coordenada">--.------</span>
+        </div>
+        <div class="tarjeta-coordenada">
+          <span class="etiqueta">PRECISIÓN</span>
+          <span id="geo-precision" class="valor-coordenada">-- m</span>
+        </div>
+        <div class="tarjeta-coordenada">
+          <span class="etiqueta">HORA</span>
+          <span id="geo-hora" class="valor-coordenada">--:--:--</span>
+        </div>
+      </div>
+
+      <div id="alerta-geo" class="alerta" style="display: none;"></div>
+
+      <!-- Contenedor del Mapa Leaflet -->
+      <div id="mapa-contenedor" class="contenedor-mapa"></div>
+    </section>
+
+    <!-- COLUMNA CENTRAL — OCR -->
+    <section class="panel panel-ocr">
+      <div class="panel-cabecera">
+        <h2>ESCÁNER OCR</h2>
+        <span id="estado-ocr" class="chapa-estado estado-inactivo">INACTIVO</span>
+      </div>
+
+      <div class="acciones-panel">
+        <button id="btn-activar-camara" class="boton boton-primario">
+          <i class="fa-solid fa-camera"></i> CÁMARA
+        </button>
+        <label for="input-archivo" class="boton boton-secundario">
+          <i class="fa-solid fa-image"></i> GALERÍA
+          <input type="file" id="input-archivo" accept="image/*" style="display: none;">
+        </label>
+      </div>
+
+      <!-- Alertas de Error del Panel OCR -->
+      <div id="alerta-ocr" class="alerta" style="display: none;"></div>
+
+      <!-- Modal de Camara  -->
+      <div id="modal-camara" class="modal">
+        <div class="modal-contenido">
+          <div class="modal-cabecera">
+            <span class="estado-rec"><i class="fa-solid fa-circle"></i> REC</span>
+            <button id="btn-cerrar-camara" class="boton-cerrar" title="Cerrar cámara">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="camara-contenedor">
+            <video id="video-stream" autoplay playsinline muted></video>
+            <div class="reticula">
+              <div class="esquina sup-izq"></div>
+              <div class="esquina sup-der"></div>
+              <div class="esquina inf-izq"></div>
+              <div class="esquina inf-der"></div>
+            </div>
+            <div class="linea-escaneo"></div>
+          </div>
+          <div class="modal-acciones">
+            <button id="btn-capturar" class="boton boton-primario">
+              <i class="fa-solid fa-circle-dot"></i> CAPTURAR FOTOGRAMA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previsualizacióo de Imagen Cargada o Capturada -->
+      <div id="previsualizacion-contenedor" class="previsualizacion" style="display: none;">
+        <div class="canvas-contenedor">
+          <canvas id="canvas-previa"></canvas>
+        </div>
+        <button id="btn-procesar-ocr" class="boton boton-primario">
+          <i class="fa-solid fa-dna"></i> PROCESAR CON OCR
+        </button>
+      </div>
+
+      <!-- Barra de Progreso -->
+      <div id="progreso-contenedor" class="progreso-seccion" style="display: none;">
+        <div class="progreso-info">
+          <span id="progreso-texto" class="texto-mono">PROCESANDO...</span>
+          <span id="progreso-porcentaje" class="texto-mono">0%</span>
+        </div>
+        <div class="barra-progreso">
+          <div id="progreso-barra-relleno" class="progreso-relleno" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Resultado OCR  -->
+      <div id="resultado-ocr-contenedor" class="resultado-seccion" style="display: none;">
+        <textarea id="resultado-texto" class="caja-texto" readonly
+          placeholder="EL TEXTO LEÍDO APARECERÁ AQUÍ..."></textarea>
+        <div class="acciones-resultado">
+          <button id="btn-copiar" class="boton boton-secundario">
+            <i class="fa-solid fa-copy"></i> COPIAR
+          </button>
+          <button id="btn-descargar" class="boton boton-secundario">
+            <i class="fa-solid fa-file-arrow-down"></i> DESCARGAR
+          </button>
+          <button id="btn-limpiar" class="boton boton-secundario">
+            <i class="fa-solid fa-arrows-rotate"></i> LIMPIAR
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA — Historial -->
+    <section class="panel panel-historial">
+      <div class="panel-cabecera">
+        <h2>REGISTROS</h2>
+        <button id="btn-limpiar-historial" class="boton-limpiar-historial" title="Borrar todo el historial">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+
+      <div class="pestanas">
+        <button id="tab-ocr" class="pestana activa">
+          OCR
+        </button>
+        <button id="tab-geo" class="pestana">
+          GPS
+        </button>
+      </div>
+
+      <div class="contenedor-historial-listas">
+        <!-- Historial OCR -->
+        <div id="lista-historial-ocr" class="lista-historial">
+          <div class="historial-vacio">SIN REGISTROS OCR</div>
+        </div>
+
+        <!-- Historial Geografico -->
+        <div id="lista-historial-geo" class="lista-historial" style="display: none;">
+          <div class="historial-vacio">SIN REGISTROS GPS</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Contenedor de Notificaciones Toast -->
+  <div id="contenedor-notificaciones" class="contenedor-notificaciones"></div>
+
+  <!--  bibiliotecas y scripts cdnB) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- SCRIPTS Y MoDULOS DEL PROYECTO -->
+  <script src="js/storage.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/geolocation.js"></script>
+  <script src="js/ocr.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

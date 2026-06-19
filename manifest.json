@@ -1,0 +1,24 @@
+{
+  "name": "scanjrs - Relevamiento de Campo",
+  "short_name": "scanjrs",
+  "description": "PWA de relevamiento de campo con OCR y geolocalización para técnicos.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
