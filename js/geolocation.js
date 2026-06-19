@@ -1,6 +1,6 @@
 /**
  * scanjrs — Módulo de Geolocalización
- * Encapsulado en IIFE, optimizado y con menos líneas de código.
+ * Encapsulado en IIFE, optimizado y con menos lineas de código.
  */
 (function (global) {
   'use strict';

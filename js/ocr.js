@@ -1,5 +1,5 @@
 /**
- * scanjrs — Módulo de OCR y Cámara
+ * scanjrs — Mdulo de OCR y Cámara
  * Encapsulado en IIFE, optimizado y con menos líneas de código.
  */
 (function (global) {
@@ -56,22 +56,22 @@
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data, len = data.length;
 
-      // Escala de grises y buscar mínimo / máximo
+      // Escala de grises y buscar mínimo / maximo
       let min = 255, max = 0;
       for (let i = 0; i < len; i += 4) {
-        const g = Math.round(0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2]);
-        data[i] = data[i+1] = data[i+2] = g;
+        const g = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        data[i] = data[i + 1] = data[i + 2] = g;
         if (g < min) min = g;
         if (g > max) max = g;
       }
 
-      // Normalizar contraste (factor 1.4, punto medio 128)
+      // Normalizar contraste (factor 1.4, punto medioi 128)
       const diff = max - min || 1;
       for (let i = 0; i < len; i += 4) {
         const g = data[i];
         const norm = ((g - min) * 255) / diff;
         let c = Math.round(128 + 1.4 * (norm - 128));
-        data[i] = data[i+1] = data[i+2] = Math.max(0, Math.min(255, c));
+        data[i] = data[i + 1] = data[i + 2] = Math.max(0, Math.min(255, c));
       }
 
       // Filtro de Enfoque Convolutivo 3x3
@@ -82,8 +82,8 @@
           const idx = (yw + x) * 4;
           const val = data[idx];
           const sh = Math.max(0, Math.min(255, 5 * val - data[(yT + x) * 4] - data[(yB + x) * 4] - data[(yw + Math.max(0, x - 1)) * 4] - data[(yw + Math.min(w - 1, x + 1)) * 4]));
-          sharp[idx] = sharp[idx+1] = sharp[idx+2] = sh;
-          sharp[idx+3] = data[idx+3];
+          sharp[idx] = sharp[idx + 1] = sharp[idx + 2] = sh;
+          sharp[idx + 3] = data[idx + 3];
         }
       }
 
@@ -107,29 +107,29 @@
           }
         }
       })
-      .then(function (w) {
-        worker = w;
-        return worker.loadLanguage('spa+eng')
-          .then(() => worker.initialize('spa+eng'))
-          .then(() => worker.setParameters({
-            tessedit_pageseg_mode: '3',
-            preserve_interword_spaces: '1',
-            tessedit_do_invert: '1'
-          }))
-          .then(() => worker.recognize(canvasProcesado))
-          .then(function (res) {
-            const texto = global.moduloOcr.limpiarTexto(res.data.text);
-            if (global.moduloStorage && texto) {
-              global.moduloStorage.saveOCR(texto);
-            }
-            if (onComplete) onComplete(texto);
-            return worker.terminate();
-          });
-      })
-      .catch(function (err) {
-        if (onError) onError('Fallo de escaneo. Revise la calidad de imagen. ' + err.message);
-        if (worker) worker.terminate().catch(() => {});
-      });
+        .then(function (w) {
+          worker = w;
+          return worker.loadLanguage('spa+eng')
+            .then(() => worker.initialize('spa+eng'))
+            .then(() => worker.setParameters({
+              tessedit_pageseg_mode: '3',
+              preserve_interword_spaces: '1',
+              tessedit_do_invert: '1'
+            }))
+            .then(() => worker.recognize(canvasProcesado))
+            .then(function (res) {
+              const texto = global.moduloOcr.limpiarTexto(res.data.text);
+              if (global.moduloStorage && texto) {
+                global.moduloStorage.saveOCR(texto);
+              }
+              if (onComplete) onComplete(texto);
+              return worker.terminate();
+            });
+        })
+        .catch(function (err) {
+          if (onError) onError('Fallo de escaneo. Revise la calidad de imagen. ' + err.message);
+          if (worker) worker.terminate().catch(() => { });
+        });
     },
 
     limpiarTexto: function (t) {

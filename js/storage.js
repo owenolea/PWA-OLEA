@@ -1,6 +1,6 @@
 /**
  * scanjrs — Módulo de Almacenamiento Local (Storage)
- * Encapsulado en IIFE, optimizado y con menos líneas de código.
+ * Encapsulado en IIFE, optimizado y con menos líneas de codigo.
  */
 (function (global) {
   'use strict';
